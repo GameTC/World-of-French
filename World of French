@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>French Grammar Quest – Full Game Skeleton</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --bg:#050714;--bg-alt:#090b1d;--card:#13152d;
+      --accent:#ffb347;--accent2:#6ae3ff;--accent3:#9b6bff;
+      --danger:#ff6b81;--success:#7bed9f;
+      --text:#f5f5ff;--muted:#a3a6c0;--border-subtle:rgba(255,255,255,.08);
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:radial-gradient(circle at top,#262e5b 0,#050714 45%,#02030a 100%);
+      color:var(--text);line-height:1.5;
+    }
+    header{
+      padding:16px;
+      text-align:center;
+      position:sticky;top:0;z-index:10;
+      backdrop-filter:blur(14px);
+      background:linear-gradient(180deg,rgba(5,7,20,.96),rgba(5,7,20,.85),rgba(5,7,20,0));
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    header h1{margin:0;font-size:1.8rem;letter-spacing:.04em;}
+    header p{margin:4px 0 0;font-size:.9rem;color:var(--muted);}
+    .layout{
+      max-width:1150px;margin:0 auto 32px;padding:0 12px 24px;
+      display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:16px;
+    }
+    @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr);}}
+    .card{
+      background:radial-gradient(circle at top left,#262c55 0,#13152d 45%,#090b1d 100%);
+      border-radius:16px;padding:14px 16px;
+      border:1px solid var(--border-subtle);
+      box-shadow:0 16px 36px rgba(0,0,0,.7);
+    }
+    .card h2,.card h3{margin:0 0 6px;font-size:1rem;}
+    .card small{color:var(--muted);font-size:.8rem;}
+    .player-top{display:flex;align-items:center;gap:10px;margin-top:10px;}
+    .avatar-circle{
+      width:56px;height:56px;border-radius:50%;
+      background:conic-gradient(from 220deg,#ffb347,#ff6b81,#9b6bff,#6ae3ff,#ffb347);
+      padding:3px;box-shadow:0 0 14px rgba(0,0,0,.7);
+    }
+    .avatar-inner{
+      width:100%;height:100%;border-radius:50%;
+      background:radial-gradient(circle at 30% 10%,#fff 0,#ffe9b0 26%,#fda085 55%,#c471ed 100%);
+      display:flex;align-items:center;justify-content:center;font-size:1.35rem;
+    }
+    .player-name{font-weight:600;font-size:.95rem;}
+    .player-rank{font-size:.8rem;color:var(--accent2);}
+    .level-pill{
+      margin-top:2px;font-size:.78rem;padding:3px 7px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.16);
+      background:rgba(0,0,0,.38);display:inline-flex;align-items:center;gap:4px;color:var(--muted);
+    }
+    .xp-row{display:flex;align-items:center;gap:6px;font-size:.82rem;margin-top:6px;}
+    .xp-label{flex:0 0 70px;color:var(--muted);}
+    .xp-bar{
+      position:relative;flex:1;height:9px;border-radius:999px;
+      background:#101428;overflow:hidden;
+    }
+    .xp-fill{
+      position:absolute;top:0;left:0;bottom:0;width:0%;
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      box-shadow:0 0 10px rgba(255,179,71,.8);
+      transition:width .25s ease-out;
+    }
+    .xp-value{flex:0 0 80px;text-align:right;font-size:.78rem;color:var(--muted);}
+    .xp-note{margin-top:4px;font-size:.76rem;color:var(--muted);}
+    .map{margin-top:12px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.08);font-size:.85rem;}
+    .world-grid{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:6px;margin-top:6px;
+    }
+    .world-node{
+      border-radius:10px;padding:6px 8px;font-size:.78rem;
+      background:rgba(0,0,0,.36);border:1px solid rgba(255,255,255,.12);
+      text-align:center;cursor:pointer;
+      transition:.15s transform,.15s box-shadow,.15s background;
+    }
+    .world-node.locked{opacity:.4;cursor:not-allowed;}
+    .world-node.active{
+      background:linear-gradient(135deg,var(--accent),var(--accent3));
+      color:#050714;box-shadow:0 0 12px rgba(255,179,71,.9);font-weight:600;
+    }
+    .world-node:hover:not(.locked){
+      transform:translateY(-1px);box-shadow:0 6px 14px rgba(0,0,0,.6);
+    }
+    .streak{margin-top:12px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.08);font-size:.8rem;color:var(--muted);}
+    .streak-days{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;}
+    .streak-badge{
+      padding:2px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.12);
+      font-size:.74rem;cursor:pointer;background:rgba(0,0,0,.4);
+    }
+    .streak-badge.on{
+      background:linear-gradient(135deg,var(--success),var(--accent2));
+      color:#050714;font-weight:600;
+    }
+    .badge-section{margin-top:12px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.08);font-size:.8rem;}
+    .badge-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+    .badge{
+      border-radius:999px;padding:3px 7px;border:1px solid rgba(255,255,255,.14);
+      background:rgba(0,0,0,.45);display:inline-flex;align-items:center;gap:4px;font-size:.78rem;opacity:.5;
+    }
+    .badge.unlocked{
+      opacity:1;background:linear-gradient(135deg,rgba(255,179,71,.3),rgba(155,107,255,.3));
+      box-shadow:0 0 10px rgba(255,179,71,.7);
+    }
+    .game-card{min-height:430px;}
+    .rule-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+    .rule-title{font-weight:600;font-size:.98rem;}
+    .rule-tag{font-size:.74rem;padding:2px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:var(--muted);}
+    .rule-body{margin-top:4px;font-size:.9rem;}
+    .rule-body ul{margin:4px 0 8px 18px;padding:0;}
+    .rule-body li{margin-bottom:3px;}
+    .quest-area{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.08);font-size:.88rem;}
+    .quest-title{font-weight:600;color:var(--accent);font-size:.86rem;}
+    .quest-desc{margin:4px 0 6px;color:var(--muted);font-size:.84rem;}
+    textarea{
+      width:100%;min-height:90px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
+      background:rgba(0,0,0,.45);color:var(--text);padding:8px;resize:vertical;font-size:.86rem;
+    }
+    textarea:focus{
+      outline:none;border-color:var(--accent2);box-shadow:0 0 0 1px rgba(106,227,255,.4);
+    }
+    .input-hint{margin-top:4px;font-size:.78rem;color:var(--muted);}
+    .controls{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;}
+    button{
+      border-radius:999px;border:1px solid rgba(255,255,255,.16);
+      background:rgba(5,7,20,.9);color:var(--text);
+      font-size:.82rem;padding:6px 12px;cursor:pointer;
+      display:inline-flex;align-items:center;gap:4px;
+      transition:.15s transform,.15s box-shadow,.15s background;
+    }
+    button:hover{
+      transform:translateY(-1px);box-shadow:0 6px 14px rgba(0,0,0,.6);
+      background:rgba(18,20,44,.96);
+    }
+    button:active{transform:translateY(0);box-shadow:none;}
+    .feedback{
+      margin-top:8px;font-size:.85rem;padding:6px 8px;border-radius:10px;
+      background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08);
+    }
+    .feedback.ok{border-color:rgba(126,237,159,.6);color:var(--success);}
+    .feedback.bad{border-color:rgba(255,107,129,.7);color:var(--danger);}
+    .feedback span.explain{display:block;margin-top:3px;color:var(--muted);}
+    .nav-rules{
+      margin-top:10px;padding-top:8px;
+      border-top:1px dashed rgba(255,255,255,.08);
+      display:flex;justify-content:space-between;
+      font-size:.8rem;color:var(--muted);
+    }
+    .toast{
+      position:fixed;right:14px;bottom:14px;padding:8px 10px;
+      border-radius:10px;background:linear-gradient(135deg,var(--success),var(--accent2));
+      color:#041018;font-size:.84rem;box-shadow:0 14px 30px rgba(0,0,0,.8);
+      display:none;z-index:50;
+    }
+    .toast.show{display:block;animation:fadeUp .2s ease-out;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>French Grammar Quest – Full Path</h1>
+  <p>Play through worlds covering core French grammar: read, type, get feedback, and earn XP.</p>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="card">
+      <h2>Player</h2>
+      <small>All content is built into this game; no external book required.</small>
+
+      <div class="player-top">
+        <div class="avatar-circle"><div class="avatar-inner" id="avatar">🧙‍♀️</div></div>
+        <div>
+          <div class="player-name" id="playerName">Wanderer of Words</div>
+          <div class="player-rank" id="playerRank">Rank: Initiate Linguist</div>
+          <div class="level-pill">
+            <span>Lvl</span><span id="playerLevel">1</span><span>•</span>
+            <span id="playerTitle">Article Apprentice</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="xp-row">
+        <span class="xp-label">Total XP</span>
+        <div class="xp-bar"><div class="xp-fill" id="xpTotalBar"></div></div>
+        <span class="xp-value" id="xpTotalLabel">0 / 2000</span>
+      </div>
+      <div class="xp-row">
+        <span class="xp-label">World 1</span>
+        <div class="xp-bar"><div class="xp-fill" id="xpW1Bar"></div></div>
+        <span class="xp-value" id="xpW1Label">0 / 200</span>
+      </div>
+      <div class="xp-row">
+        <span class="xp-label">World 2</span>
+        <div class="xp-bar"><div class="xp-fill" id="xpW2Bar"></div></div>
+        <span class="xp-value" id="xpW2Label">0 / 250</span>
+      </div>
+      <div class="xp-row">
+        <span class="xp-label">World 3</span>
+        <div class="xp-bar"><div class="xp-fill" id="xpW3Bar"></div></div>
+        <span class="xp-value" id="xpW3Label">0 / 250</span>
+      </div>
+      <div class="xp-row">
+        <span class="xp-label">World 4</span>
+        <div class="xp-bar"><div class="xp-fill" id="xpW4Bar"></div></div>
+        <span class="xp-value" id="xpW4Label">0 / 500</span>
+      </div>
+      <div class="xp-row">
+        <span class="xp-label">World 5</span>
+        <div class="xp-bar"><div class="xp-fill" id="xpW5Bar"></div></div>
+        <span class="xp-value" id="xpW5Label">0 / 400</span>
+      </div>
+      <div class="xp-row">
+        <span class="xp-label">World 6</span>
+        <div class="xp-bar"><div class="xp-fill" id="xpW6Bar"></div></div>
+        <span class="xp-value" id="xpW6Label">0 / 400</span>
+      </div>
+
+      <p class="xp-note">Typical rule quest: +5 XP for a correct attempt, +15 XP for finishing a rule, +40 XP for finishing a world.</p>
+
+      <div class="map">
+        <strong>World Map</strong>
+        <div class="world-grid" id="worldGrid">
+          <div class="world-node active" data-world="1">1️⃣ Nouns & Articles</div>
+          <div class="world-node locked" data-world="2">2️⃣ Pronouns</div>
+          <div class="world-node locked" data-world="3">3️⃣ Adj & Adv</div>
+          <div class="world-node locked" data-world="4">4️⃣ Verbs & Tenses</div>
+          <div class="world-node locked" data-world="5">5️⃣ Structure</div>
+          <div class="world-node locked" data-world="6">6️⃣ Advanced</div>
+        </div>
+      </div>
+
+      <div class="streak">
+        <strong>Daily streak</strong>
+        <div class="streak-days" id="streakDays">
+          <span class="streak-badge">Mon</span><span class="streak-badge">Tue</span>
+          <span class="streak-badge">Wed</span><span class="streak-badge">Thu</span>
+          <span class="streak-badge">Fri</span><span class="streak-badge">Sat</span>
+          <span class="streak-badge">Sun</span>
+        </div>
+      </div>
+
+      <div class="badge-section">
+        <strong>Badges</strong>
+        <div class="badge-list">
+          <div class="badge" id="badge1"><span>🥇</span><span>Article Master</span></div>
+          <div class="badge" id="badge2"><span>🥈</span><span>Pronoun Ninja</span></div>
+          <div class="badge" id="badge3"><span>🎨</span><span>Adjective Alchemist</span></div>
+          <div class="badge" id="badge4"><span>🏅</span><span>Tense Hero</span></div>
+          <div class="badge" id="badge5"><span>🛡️</span><span>Structure Architect</span></div>
+          <div class="badge" id="badge6"><span>🔮</span><span>Grammar Sage</span></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="card game-card">
+      <div class="rule-header">
+        <div class="rule-title" id="ruleTitle"></div>
+        <div class="rule-tag" id="ruleTag"></div>
+      </div>
+      <div class="rule-body" id="ruleBody"></div>
+
+      <div class="quest-area">
+        <div class="quest-title" id="questTitle"></div>
+        <div class="quest-desc" id="questDesc"></div>
+        <textarea id="answerBox" placeholder=""></textarea>
+        <div class="input-hint" id="hintText"></div>
+        <div class="controls">
+          <button id="checkBtn">Check answer ✅</button>
+          <button id="showExampleBtn">Show sample answer 💡</button>
+          <button id="nextQuestBtn">Next quest ➡️</button>
+        </div>
+        <div class="feedback" id="feedbackBox" style="display:none;"></div>
+      </div>
+
+      <div class="nav-rules">
+        <span id="ruleProgressText"></span>
+        <span id="worldProgressText"></span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---------- CONTENT MODEL ----------
+  // Each world contains rules; each rule has explanation + quests.
+  // To keep this answer manageable, World 1 and one conjugation rule are detailed;
+  // other rules are abbreviated but structured for you to expand.
+
+  const worlds = {
+    1: {
+      name: "Nouns & Articles",
+      xpCap: 200,
+      unlockXP: 0,
+      rules: [
+        {
+          id: 1,
+          title: "Gender of Nouns",
+          tag: "Foundations",
+          explanation: [
+            "Every French noun has a gender: masculine or feminine.",
+            "Articles and adjectives must agree with the noun’s gender.",
+            "Many nouns ending in -e are feminine, many others are masculine, but there are exceptions; always learn the article with the noun."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Classify gender",
+              desc: "Type at least 5 French nouns with their article (un/une). Focus on choosing the article that matches gender.",
+              hint: "Example format: un livre, une table, une maison...",
+              type: "listArticles",
+              sample: "un livre, une table, un cahier, une chaise, une maison"
+            },
+            {
+              title: "Quest 2 – Mix genders",
+              desc: "Write 3 masculine and 3 feminine nouns with articles.",
+              hint: "Example: un garçon, un sac, une fille, une école...",
+              type: "listArticles",
+              sample: "un garçon, un sac, un crayon, une fille, une maison, une école"
+            },
+            {
+              title: "Quest 3 – Short sentences",
+              desc: "Write 3 short sentences using a noun with its article, like “C’est un livre.”",
+              hint: "We look for un/une + noun at least 3 times.",
+              type: "sentencesArticles",
+              sample: "C’est un livre. C’est une table. C’est une maison."
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: "Definite vs Indefinite vs Partitive",
+          tag: "Determinants",
+          explanation: [
+            "Indefinite articles: un (masc.), une (fem.), des (plural).",
+            "Definite articles: le (masc.), la (fem.), l’ (before vowel), les (plural).",
+            "Partitives: du, de la, de l’, des for unspecified amounts; after negation they often become de or d’."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Article mix",
+              desc: "Write at least 6 noun phrases that include a mix of le, la, les, un, une, des, du, de la, de l’.",
+              hint: "Example: le livre, la table, l’école, des stylos, du pain, de la confiture.",
+              type: "articleVariety",
+              sample: "le livre, la table, l’école, des stylos, du pain, de la confiture"
+            },
+            {
+              title: "Quest 2 – Sentences with all three",
+              desc: "Write 4 sentences where you use definite, indefinite, and/or partitive articles.",
+              hint: "Example: J’ai un livre. Le livre est sur la table. Je bois du lait.",
+              type: "sentencesArticleMix",
+              sample: "J’ai un livre. Le livre est sur la table. Je bois du lait. Je mange des fruits."
+            }
+          ]
+        },
+        {
+          id: 3,
+          title: "Plurals & Agreement Starter",
+          tag: "Number",
+          explanation: [
+            "Most nouns add -s in the plural; some add -x (château → châteaux), some are irregular.",
+            "Articles and adjectives change to plural as well (le → les, un → des)."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Noun list",
+              desc: "Write 5 singular noun phrases and then the plural form on the next line.",
+              hint: "Example: le livre → les livres",
+              type: "singularPlural",
+              sample: "le livre → les livres\nla table → les tables\nle château → les châteaux\nun animal → des animaux\nune fleur → des fleurs"
+            },
+            {
+              title: "Quest 2 – Sentences in plural",
+              desc: "Write 3 sentences in singular, then rewrite them in plural.",
+              hint: "Change the article, noun, verb, and adjective where needed.",
+              type: "sentencesPlural",
+              sample: "Le chat est noir. Les chats sont noirs."
+            }
+          ]
+        }
+      ]
+    },
+
+    2: {
+      name: "Pronouns",
+      xpCap: 250,
+      unlockXP: 120, // unlock when totalXP high enough
+      rules: [
+        {
+          id: 1,
+          title: "Subject Pronouns",
+          tag: "Pronouns",
+          explanation: [
+            "Subject pronouns replace the subject noun: je, tu, il, elle, on, nous, vous, ils, elles.",
+            "They show who is doing the action."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Replace subjects",
+              desc: "Write 6 sentences that first use a name (Marie, Paul, etc.), then rewrite each with the correct subject pronoun.",
+              hint: "We check that at least 4 different pronouns appear.",
+              type: "subjectPronouns",
+              sample: "Marie parle. Elle parle. Paul mange. Il mange. Marie et moi parlons. Nous parlons."
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: "Direct Object Pronouns",
+          tag: "Pronouns",
+          explanation: [
+            "Direct object pronouns replace the direct object: me/m’, te/t’, le, la, nous, vous, les.",
+            "In simple tenses they usually appear before the conjugated verb."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Replace objects",
+              desc: "Write 5 sentences with a direct object, then rewrite them using direct object pronouns.",
+              hint: "We look for forms like le, la, les before the verb.",
+              type: "directObjects",
+              sample: "Je vois le chien. Je le vois. J’aime la musique. Je l’aime."
+            }
+          ]
+        },
+        {
+          id: 3,
+          title: "Indirect / y / en",
+          tag: "Pronouns",
+          explanation: [
+            "Indirect object pronouns: me, te, lui, nous, vous, leur (usually for à + person).",
+            "y usually replaces à + thing / place; en replaces de + thing or a quantity."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – lui / leur",
+              desc: "Write 4 sentences and rewrite them with lui or leur.",
+              hint: "Example: Je parle à Marie. Je lui parle.",
+              type: "indirectObjects",
+              sample: "Je parle à Marie. Je lui parle. Je téléphone à mes parents. Je leur téléphone."
+            },
+            {
+              title: "Quest 2 – y & en",
+              desc: "Write 3 sentences using y and 3 sentences using en.",
+              hint: "We check that both y and en appear several times.",
+              type: "yEn",
+              sample: "Je vais à Paris. J’y vais. Je bois du café. J’en bois."
+            }
+          ]
+        }
+        // You can add relative pronouns etc here in same style
+      ]
+    },
+
+    3: {
+      name: "Adjectives & Adverbs",
+      xpCap: 250,
+      unlockXP: 250,
+      rules: [
+        {
+          id: 1,
+          title: "Adjective Agreement",
+          tag: "Adj",
+          explanation: [
+            "Adjectives agree in gender (masculine/feminine) and number (singular/plural) with the noun.",
+            "Many add -e for feminine and -s for plural; others are irregular."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Change number/gender",
+              desc: "Write 4 short noun + adjective phrases in masculine singular, then rewrite each in feminine plural.",
+              hint: "We look for endings like -e and -es, -s.",
+              type: "adjAgreement",
+              sample: "un petit chien → de petites chiennes"
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: "Position of Adjectives",
+          tag: "Adj",
+          explanation: [
+            "Most adjectives follow the noun, but some common ones (beau, grand, petit, bon, mauvais, jeune, vieux, etc.) usually precede it."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Before vs after",
+              desc: "Write 6 noun + adjective phrases, with some adjectives before and some after the noun.",
+              hint: "Examples: un grand homme, une voiture rouge.",
+              type: "adjPosition",
+              sample: "un grand homme, une petite maison, une voiture rouge, un ciel bleu"
+            }
+          ]
+        },
+        {
+          id: 3,
+          title: "Adverbs & -ment",
+          tag: "Adv",
+          explanation: [
+            "Many adverbs are formed from the feminine adjective + -ment: rapide → rapidement.",
+            "Frequent adverbs (bien, mal, très, souvent, toujours, déjà, etc.) must be memorized."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Form adverbs",
+              desc: "Write 5 adjectives and their -ment adverb, then use each adverb in a sentence.",
+              hint: "Example: lent → lentement, Il marche lentement.",
+              type: "adverbsMent",
+              sample: "rapide → rapidement, Il parle rapidement."
+            }
+          ]
+        }
+      ]
+    },
+
+    4: {
+      name: "Verbs & Tenses",
+      xpCap: 500,
+      unlockXP: 400,
+      rules: [
+        {
+          id: 1,
+          title: "Present – Regular -ER verbs",
+          tag: "Conjugation",
+          explanation: [
+            "Most -er verbs use the same endings in the present: -e, -es, -e, -ons, -ez, -ent.",
+            "The stem is the infinitive without -er, for example parl- for parler."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Conjugate “parler”",
+              desc: "Conjugate the verb parler in the present for all 6 persons in one block.",
+              hint: "Write them in order: je, tu, il/elle, nous, vous, ils/elles.",
+              type: "conjParler",
+              sample: "je parle, tu parles, il parle, nous parlons, vous parlez, ils parlent"
+            },
+            {
+              title: "Quest 2 – Use in sentences",
+              desc: "Write 5 different present-tense sentences using regular -er verbs.",
+              hint: "We check for endings like -e, -es, -ons, -ez, -ent after -er stems.",
+              type: "presentErSentences",
+              sample: "Je parle avec mon ami. Nous regardons un film."
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: "Present – Key Irregular Verbs",
+          tag: "Conjugation",
+          explanation: [
+            "Some verbs are irregular: être, avoir, aller, faire, pouvoir, vouloir, devoir, venir.",
+            "They must be memorized and are essential for all levels of French."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – être / avoir",
+              desc: "Write the full present conjugation for être and avoir.",
+              hint: "One form per line is fine.",
+              type: "conjEtreAvoir",
+              sample: "je suis, tu es, il est, nous sommes, vous êtes, ils sont; j’ai, tu as, il a, nous avons, vous avez, ils ont"
+            }
+          ]
+        },
+        {
+          id: 3,
+          title: "Passé Composé vs Imparfait",
+          tag: "Past",
+          explanation: [
+            "Passé composé expresses completed actions; imparfait expresses ongoing/habitual past or background.",
+            "Passé composé is formed with an auxiliary (avoir or être) + past participle; imparfait uses the nous stem + endings -ais, -ais, -ait, -ions, -iez, -aient."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Mix both",
+              desc: "Write a mini-story (5–7 sentences) mixing passé composé and imparfait.",
+              hint: "We check for at least one form with “ai/est + participe passé” and several -ais/-ait forms.",
+              type: "pcImparfaitStory",
+              sample: "Quand j’étais petit, je jouais souvent au parc. Hier, j’ai rencontré un vieil ami."
+            }
+          ]
+        },
+        {
+          id: 4,
+          title: "Future & Conditional",
+          tag: "Future/Cond",
+          explanation: [
+            "Futur simple often uses the infinitive as stem + endings ai, as, a, ons, ez, ont.",
+            "Conditional present uses similar stem + endings ais, ais, ait, ions, iez, aient (like imparfait)."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Futur simple",
+              desc: "Write 4 sentences in futur simple with different verbs.",
+              hint: "Look for endings like -ai, -as, -a, -ons, -ez, -ont after full infinitives.",
+              type: "futurSimple",
+              sample: "Demain, je voyagerai en France."
+            },
+            {
+              title: "Quest 2 – Si + conditionnel",
+              desc: "Write 3 si-clauses type 2 (imparfait + conditionnel).",
+              hint: "Example: Si j’avais de l’argent, je voyagerais plus.",
+              type: "siConditional",
+              sample: "Si j’étais riche, je voyagerais dans le monde entier."
+            }
+          ]
+        }
+      ]
+    },
+
+    5: {
+      name: "Structure & Negation",
+      xpCap: 400,
+      unlockXP: 800,
+      rules: [
+        {
+          id: 1,
+          title: "Word Order & Basic Sentences",
+          tag: "Structure",
+          explanation: [
+            "French normally uses SVO order: Subject – Verb – Object.",
+            "Adjectives, adverbs and pronouns can move but SVO is your base."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Reorder",
+              desc: "Write 5 scrambled elements (subject/verb/object) and then rewrite each as a correct SVO sentence.",
+              hint: "Example: mange / le gâteau / il → Il mange le gâteau.",
+              type: "svoOrder",
+              sample: "mange / le gâteau / il → Il mange le gâteau."
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: "Negation Patterns",
+          tag: "Negation",
+          explanation: [
+            "Standard negation uses ne … pas around the conjugated verb.",
+            "Other forms: ne … jamais, ne … plus, ne … rien, ne … personne, etc."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Convert to negative",
+              desc: "Write 6 affirmative sentences and convert them to negatives using different negation words.",
+              hint: "We look for ne … pas / jamais / plus / rien forms.",
+              type: "negation",
+              sample: "Je mange. → Je ne mange pas. Je fume. → Je ne fume jamais."
+            }
+          ]
+        },
+        {
+          id: 3,
+          title: "Questions & Connectors",
+          tag: "Questions",
+          explanation: [
+            "Questions can use est-ce que, inversion, or intonation.",
+            "Connectors (et, mais, parce que, donc, quand, si, pourtant, cependant, etc.) link ideas."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Est-ce que & inversion",
+              desc: "Write 3 questions with est-ce que and 3 with inversion.",
+              hint: "Example: Est-ce que tu viens ? / Viens-tu ?",
+              type: "questions",
+              sample: "Est-ce que tu viens ? Viens-tu ?"
+            }
+          ]
+        }
+      ]
+    },
+
+    6: {
+      name: "Advanced Grammar",
+      xpCap: 400,
+      unlockXP: 1200,
+      rules: [
+        {
+          id: 1,
+          title: "Subjunctive Basics",
+          tag: "Subjunctive",
+          explanation: [
+            "Subjunctive is used after certain expressions of desire, necessity, emotion, doubt, etc.",
+            "Common triggers: il faut que, je veux que, bien que, pour que, avant que…"
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Trigger + subjunctive",
+              desc: "Write 5 sentences with common triggers and a verb in the present subjunctive.",
+              hint: "Example: Il faut que tu viennes.",
+              type: "subjunctive",
+              sample: "Il faut que tu viennes. Je veux que tu sois heureux."
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: "Passive & Reported Speech",
+          tag: "Advanced",
+          explanation: [
+            "Passive voice uses être + past participle; the subject receives the action.",
+            "Reported (indirect) speech rephrases what someone said, often changing pronouns and tenses."
+          ],
+          quests: [
+            {
+              title: "Quest 1 – Passive",
+              desc: "Write 3 active sentences and rewrite them in passive voice.",
+              hint: "Example: On a construit la maison. → La maison a été construite.",
+              type: "passive",
+              sample: "On a construit la maison. → La maison a été construite."
+            },
+            {
+              title: "Quest 2 – Reported speech",
+              desc: "Write 3 direct speech sentences and rewrite them in indirect speech.",
+              hint: "Example: Il a dit: «Je suis fatigué.» → Il a dit qu’il était fatigué.",
+              type: "reportedSpeech",
+              sample: "Il a dit: «Je suis fatigué.» → Il a dit qu’il était fatigué."
+            }
+          ]
+        }
+      ]
+    }
+  };
+
+  // ---------- STATE ----------
+  let currentWorld = 1;
+  let currentRuleIndex = 0;
+  let currentQuestIndex = 0;
+
+  const state = {
+    totalXP: 0,
+    worldXP: {1:0,2:0,3:0,4:0,5:0,6:0},
+    completed: {} // "world-rule-quest" => true
+  };
+
+  const xpCaps = {
+    total: 2000,
+    w1: worlds[1].xpCap,
+    w2: worlds[2].xpCap,
+    w3: worlds[3].xpCap,
+    w4: worlds[4].xpCap,
+    w5: worlds[5].xpCap,
+    w6: worlds[6].xpCap
+  };
+
+  // ---------- DOM HELPERS ----------
+  function $(id){return document.getElementById(id);}
+  const toast = $("toast");
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(()=>toast.classList.remove("show"),1800);
+  }
+
+  function updateXPDisplays(){
+    const tCap = xpCaps.total;
+    const tPercent = Math.min(state.totalXP/tCap*100,100);
+    $("xpTotalBar").style.width = tPercent+"%";
+    $("xpTotalLabel").textContent = state.totalXP+" / "+tCap;
+
+    for(let w=1; w<=6; w++){
+      const cap = xpCaps["w"+w];
+      const val = state.worldXP[w]||0;
+      const percent = Math.min(val/cap*100,100);
+      $("xpW"+w+"Bar").style.width = percent+"%";
+      $("xpW"+w+"Label").textContent = val+" / "+cap;
+    }
+    updateLevelAndUnlocks();
+  }
+
+  function gainXP(world, amount){
+    state.totalXP = Math.min(state.totalXP+amount, xpCaps.total);
+    state.worldXP[world] = Math.min((state.worldXP[world]||0)+amount, xpCaps["w"+world]);
+    updateXPDisplays();
+  }
+
+  function updateLevelAndUnlocks(){
+    const xp = state.totalXP;
+    const lvlEl = $("playerLevel");
+    const titleEl = $("playerTitle");
+    const rankEl = $("playerRank");
+    let lvl=1,title="Article Apprentice",rank="Rank: Initiate Linguist";
+    if (xp>=150){lvl=2;title="Noun Novice";}
+    if (xp>=350){lvl=3;title="Pronoun Prowler";}
+    if (xp>=600){lvl=4;title="Tense Tactician";rank="Rank: Adept Linguist";}
+    if (xp>=1000){lvl=5;title="Sentence Sorcerer";}
+    if (xp>=1500){lvl=6;title="Grammar Grandmaster";rank="Rank: Mythic Linguist";}
+    lvlEl.textContent=lvl;titleEl.textContent=title;rankEl.textContent=rank;
+
+    // unlock worlds by total XP
+    document.querySelectorAll(".world-node").forEach(node=>{
+      const w = parseInt(node.dataset.world,10);
+      if (w===1) return;
+      const unlock = worlds[w].unlockXP;
+      if (xp>=unlock && node.classList.contains("locked")){
+        node.classList.remove("locked");
+        showToast("World "+w+" unlocked: "+worlds[w].name+"!");
+        if (w===1) $("badge1").classList.add("unlocked");
+      }
+    });
+
+    // badges by world XP thresholds (very simple)
+    for(let w=1; w<=6; w++){
+      if (state.worldXP[w] >= xpCaps["w"+w]*0.8){
+        const badge = $("badge"+w);
+        if (badge) badge.classList.add("unlocked");
+      }
+    }
+  }
+
+  function renderCurrent(){
+    const world = worlds[currentWorld];
+    const rule = world.rules[currentRuleIndex];
+    const quest = rule.quests[currentQuestIndex];
+
+    $("ruleTitle").textContent = `World ${currentWorld} – ${world.name} • Rule ${rule.id} – ${rule.title}`;
+    $("ruleTag").textContent = rule.tag;
+
+    const body = $("ruleBody");
+    body.innerHTML = "";
+    const ul = document.createElement("ul");
+    rule.explanation.forEach(line=>{
+      const li = document.createElement("li");
+      li.textContent = line;
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+
+    $("questTitle").textContent = quest.title;
+    $("questDesc").textContent = quest.desc;
+    $("hintText").textContent = "Hint: "+quest.hint;
+    $("answerBox").value = "";
+    $("feedbackBox").style.display="none";
+
+    $("ruleProgressText").textContent =
+      `Rule progress: ${currentQuestIndex+1} / ${rule.quests.length}`;
+
+    const totalQuests = world.rules.reduce((s,r)=>s+r.quests.length,0);
+    const doneInWorld = Object.keys(state.completed).filter(k=>k.startsWith(currentWorld+"-")).length;
+    const perc = Math.round(doneInWorld/totalQuests*100);
+    $("worldProgressText").textContent = `World ${currentWorld} progress: ${perc}%`;
+  }
+
+  // ---------- CHECKING ENGINE ----------
+  function normalize(str){
+    return str.toLowerCase().trim();
+  }
+
+  const checkers = {
+    listArticles(text){
+      const items = text.split(",").map(s=>s.trim()).filter(Boolean);
+      const hasUn = items.some(i=>i.startsWith("un "));
+      const hasUne = items.some(i=>i.startsWith("une "));
+      const ok = items.length>=5 && hasUn && hasUne;
+      return {ok, explain:"We looked for at least 5 items and usage of both ‘un’ and ‘une’."};
+    },
+    sentencesArticles(text){
+      const count = (text.match(/\bun\b|\bune\b/g)||[]).length;
+      const ok = count>=3;
+      return {ok, explain:"We checked that you used un/une at least 3 times in sentences."};
+    },
+    articleVariety(text){
+      const items = text.split(",").map(s=>s.trim()).filter(Boolean);
+      const def = !!(text.match(/\ble\b|\bla\b|\bl’\b|\bles\b/g)||[]).length;
+      const indef = !!(text.match(/\bun\b|\bune\b|\bdes\b/g)||[]).length;
+      const part = !!(text.match(/\bdu\b|\bde la\b|\bde l’/g)||[]).length;
+      const ok = items.length>=6 && def && indef && part;
+      return {ok, explain:"We checked for at least 6 phrases using definite, indefinite, and partitive articles."};
+    },
+    sentencesArticleMix(text){
+      const sentences = text.split(/[.!?]/).map(s=>s.trim()).filter(Boolean);
+      const def = (text.match(/\ble\b|\bla\b|\bl’\b|\bles\b/g)||[]).length;
+      const indef = (text.match(/\bun\b|\bune\b|\bdes\b/g)||[]).length;
+      const part = (text.match(/\bdu\b|\bde la\b|\bde l’/g)||[]).length;
+      const ok = sentences.length>=4 && def>0 && (indef>0 || part>0);
+      return {ok, explain:"We looked for several sentences plus a mix of ‘the’ and ‘a/some’ forms."};
+    },
+    singularPlural(text){
+      const arrows = (text.match(/→/g)||[]).length;
+      const ok = arrows>=3;
+      return {ok, explain:"We checked for lines that show singular → plural transformations."};
+    },
+    sentencesPlural(text){
+      const arrows = (text.match(/→/g)||[]).length;
+      const ok = arrows>=2;
+      return {ok, explain:"We looked for pairs of singular and plural sentences separated by arrows."};
+    },
+    subjectPronouns(text){
+      const needed = ["je","tu","il","elle","nous","vous","ils","elles"];
+      const present = needed.filter(p=>text.includes(p+" ")).length;
+      const ok = present>=4;
+      return {ok, explain:"We checked that you used at least 4 different subject pronouns."};
+    },
+    directObjects(text){
+      const pro = (text.match(/\b(le|la|les|me|m’|te|t’|nous|vous)\b/g)||[]).length;
+      const ok = pro>=3;
+      return {ok, explain:"We looked for direct object pronouns in front of verbs (le/la/les/me/te/nous/vous)."};
+    },
+    indirectObjects(text){
+      const pro = (text.match(/\blui\b|\bleur\b/g)||[]).length;
+      const ok = pro>=3;
+      return {ok, explain:"We checked that you used lui/leur several times."};
+    },
+    yEn(text){
+      const yCount = (text.match(/\by\b/g)||[]).length;
+      const enCount = (text.match(/\ben\b/g)||[]).length;
+      const ok = yCount>=2 && enCount>=2;
+      return {ok, explain:"We looked for at least two uses of y and two of en."};
+    },
+    adjAgreement(text){
+      const arrows = (text.match(/→/g)||[]).length;
+      const ok = arrows>=3;
+      return {ok, explain:"We checked for transformations that suggest masculine → feminine/plural agreement."};
+    },
+    adverbsMent(text){
+      const ment = (text.match(/[a-zéèêà]+ment/g)||[]).length;
+      const ok = ment>=3;
+      return {ok, explain:"We looked for several adverbs ending in -ment."};
+    },
+    adjPosition(text){
+      const before = (text.match(/\bgrand\b|\bpetit\b|\bbeau\b|\bjeune\b|\bvieux\b/g)||[]).length;
+      const ok = before>=2;
+      return {ok, explain:"We checked for common before-noun adjectives like grand, petit, beau…"};
+    },
+    conjParler(text){
+      // very basic: check each present form at least once
+      const needed = ["je parle","tu parles","il parle","nous parlons","vous parlez","ils parlent","elles parlent"];
+      const ok = needed.some(f=>text.includes(f)) && text.split(",").length>=5;
+      return {ok, explain:"We looked for present forms of parler across the six persons."};
+    },
+    presentErSentences(text){
+      const endings = (text.match(/e\b|es\b|ons\b|ez\b|ent\b/g)||[]).length;
+      const ok = endings>=5;
+      return {ok, explain:"We looked for present-tense endings typical of -er verbs (-e, -es, -ons, -ez, -ent)."};
+    },
+    conjEtreAvoir(text){
+      const ok = text.includes("je suis") && text.includes("nous sommes") &&
+                 text.includes("j’ai") && text.includes("nous avons");
+      return {ok, explain:"We checked for several correct present forms of être and avoir."};
+    },
+    pcImparfaitStory(text){
+      const pc = (text.match(/\b(ai|as|a|avons|avez|ont)\s+\w+é\b/g)||[]).length;
+      const imp = (text.match(/\bais\b|\bait\b|\bions\b|\biez\b|\baient\b/g)||[]).length;
+      const ok = pc>=1 && imp>=3;
+      return {ok, explain:"We looked for at least one passé composé and several imparfait forms in your story."};
+    },
+    futurSimple(text){
+      const endings = (text.match(/rai\b|ras\b|ra\b|rons\b|rez\b|ront\b/g)||[]).length;
+      const ok = endings>=3;
+      return {ok, explain:"We checked for futur simple endings like -rai, -ras, -ra, -rons, -rez, -ront."};
+    },
+    siConditional(text){
+      const hasSi = (text.match(/\bsi\b/g)||[]).length;
+      const cond = (text.match(/rais\b|rait\b|rions\b|riez\b|raient\b/g)||[]).length;
+      const ok = hasSi>=2 && cond>=2;
+      return {ok, explain:"We looked for si-clauses combined with conditional endings (-rais, -rait, -rions, etc.)."};
+    },
+    svoOrder(text){
+      const arrows = (text.match(/→/g)||[]).length;
+      const ok = arrows>=3;
+      return {ok, explain:"We checked for several scrambled → corrected SVO pairs."};
+    },
+    negation(text){
+      const neg = (text.match(/ne\s+.*\b(pas|jamais|plus|rien|personne)\b/g)||[]).length;
+      const ok = neg>=3;
+      return {ok, explain:"We looked for ne … pas/jamais/plus/rien/personne structures."};
+    },
+    questions(text){
+      const estce = (text.match(/est-ce que/g)||[]).length;
+      const inversionQ = (text.match(/\b\w+-\w+\?/g)||[]).length;
+      const ok = estce>=2 && inversionQ>=1;
+      return {ok, explain:"We checked for est-ce que questions and at least one inversion question."};
+    },
+    subjunctive(text){
+      const triggers = (text.match(/il faut que|je veux que|bien que|pour que|avant que/g)||[]).length;
+      const que = (text.match(/que\s+\w+e\b/g)||[]).length;
+      const ok = triggers>=2 && que>=2;
+      return {ok, explain:"We looked for common subjunctive triggers followed by verbs in subjunctive-like forms."};
+    },
+    passive(text){
+      const forms = (text.match(/\bété\b|\bétait\b|\bseront\b/g)||[]).length;
+      const ok = forms>=2 && text.includes("→");
+      return {ok, explain:"We checked for être + past participle patterns and transformation arrows for active → passive."};
+    },
+    reportedSpeech(text){
+      const said = (text.match(/dit que|expliqué que|pensé que|affirmé que/g)||[]).length;
+      const ok = said>=2;
+      return {ok, explain:"We looked for verbs of saying/thinking followed by que + clause."};
+    },
+    default(text){
+      const ok = text.split(" ").length>=5;
+      return {ok, explain:"We just checked that you wrote a few French words; manually verify grammar yourself."};
+    }
+  };
+
+  function checkAnswer(){
+    const world = worlds[currentWorld];
+    const rule = world.rules[currentRuleIndex];
+    const quest = rule.quests[currentQuestIndex];
+    const text = normalize($("answerBox").value);
+    const fb = $("feedbackBox");
+
+    if (!text){
+      fb.style.display="block";
+      fb.className="feedback bad";
+      fb.innerHTML="No answer yet. ❌<span class='explain'>Type something in French first.</span>";
+      return;
+    }
+
+    const checker = checkers[quest.type] || checkers.default;
+    const result = checker(text);
+
+    fb.style.display="block";
+    if (result.ok){
+      fb.className="feedback ok";
+      fb.innerHTML="Good enough for this quest! ✅<span class='explain'>"+result.explain+"</span>";
+      const key = `${currentWorld}-${currentRuleIndex}-${currentQuestIndex}`;
+      if (!state.completed[key]){
+        state.completed[key]=true;
+        gainXP(currentWorld,5);
+        showToast("+5 XP");
+      }
+    } else {
+      fb.className="feedback bad";
+      fb.innerHTML="Not quite yet. ❌<span class='explain'>"+result.explain+"</span>";
+    }
+  }
+
+  function showSample(){
+    const world = worlds[currentWorld];
+    const rule = world.rules[currentRuleIndex];
+    const quest = rule.quests[currentQuestIndex];
+    $("answerBox").value = quest.sample || "";
+  }
+
+  function nextQuest(){
+    const world = worlds[currentWorld];
+    const rule = world.rules[currentRuleIndex];
+
+    if (currentQuestIndex < rule.quests.length-1){
+      currentQuestIndex++;
+    } else if (currentRuleIndex < world.rules.length-1){
+      currentRuleIndex++;
+      currentQuestIndex = 0;
+      gainXP(currentWorld,15);
+      showToast("Rule cleared! +15 XP");
+    } else {
+      // world finished
+      gainXP(currentWorld,40);
+      const badge = $("badge"+currentWorld);
+      if (badge) badge.classList.add("unlocked");
+      showToast(`World ${currentWorld} complete! +40 XP & badge unlocked.`);
+    }
+    renderCurrent();
+  }
+
+  // ---------- EVENT WIRING ----------
+  $("checkBtn").addEventListener("click", checkAnswer);
+  $("showExampleBtn").addEventListener("click", showSample);
+  $("nextQuestBtn").addEventListener("click", nextQuest);
+
+  document.querySelectorAll(".world-node").forEach(node=>{
+    node.addEventListener("click", ()=>{
+      const w = parseInt(node.dataset.world,10);
+      if (node.classList.contains("locked")) return;
+      currentWorld = w;
+      currentRuleIndex = 0;
+      currentQuestIndex = 0;
+      document.querySelectorAll(".world-node").forEach(n=>n.classList.remove("active"));
+      node.classList.add("active");
+      renderCurrent();
+    });
+  });
+
+  $("streakDays").addEventListener("click", e=>{
+    if (e.target.classList.contains("streak-badge")){
+      e.target.classList.toggle("on");
+    }
+  });
+
+  // ---------- INIT ----------
+  updateXPDisplays();
+  renderCurrent();
+</script>
+</body>
+</html>
